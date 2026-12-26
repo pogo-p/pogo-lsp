@@ -1,0 +1,275 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "P",
+  "scopeName": "source.p",
+  "fileTypes": [
+    "p"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#words"
+    },
+    {
+      "include": "#calls"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.p",
+          "begin": "//",
+          "end": "$"
+        },
+        {
+          "name": "comment.block.p",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.p",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.p",
+          "match": "\\\\(?:[abfnrtv\\\\\\\"']|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|[0-7]{3})"
+        },
+        {
+          "name": "constant.other.placeholder.p",
+          "match": "\\{\\{|\\}\\}|\\{\\d+\\}"
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.p",
+      "match": "(?<![\\w.])(?:\\d+\\.\\d+|\\.\\d+|\\d+)\\b"
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(machine|interface|module|type|enum)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.p"
+            },
+            "2": {
+              "name": "entity.name.type.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(spec|scenario)\\s+([A-Za-z_]\\w*)(?=\\s+observes\\b)",
+          "captures": {
+            "1": {
+              "name": "storage.type.p"
+            },
+            "2": {
+              "name": "entity.name.type.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(event)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.p"
+            },
+            "2": {
+              "name": "entity.name.type.event.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(state)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.p"
+            },
+            "2": {
+              "name": "entity.name.type.state.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(goto)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.p"
+            },
+            "2": {
+              "name": "entity.name.type.state.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(new)\\s+([A-Za-z_]\\w*)(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.new.p"
+            },
+            "2": {
+              "name": "entity.name.type.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(fun|pure)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.p"
+            },
+            "2": {
+              "name": "entity.name.function.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(invariant)\\s+([A-Za-z_]\\w*)(?=\\s*:)",
+          "captures": {
+            "1": {
+              "name": "storage.type.proof.p"
+            },
+            "2": {
+              "name": "entity.name.function.invariant.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(Lemma|Theorem|Proof)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.proof.p"
+            },
+            "2": {
+              "name": "entity.name.function.invariant.p"
+            }
+          }
+        },
+        {
+          "name": "storage.type.proof.p",
+          "match": "\\binit-condition\\b"
+        },
+        {
+          "match": "\\b(test|implementation)\\s+([A-Za-z_]\\w*)(?=\\s*\\[)",
+          "captures": {
+            "1": {
+              "name": "storage.type.p"
+            },
+            "2": {
+              "name": "entity.name.function.test.p"
+            }
+          }
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.p",
+          "match": "\\b(?:int|bool|float|string|any|data|seq|set|map)\\b"
+        },
+        {
+          "match": "(?<!:):(?!:)\\s*(event|machine)\\b",
+          "captures": {
+            "1": {
+              "name": "support.type.p"
+            }
+          }
+        },
+        {
+          "match": "(?<!:):(?!:)\\s*(?!(?:true|false|null|this|forall|exists|int|bool|float|string|any|data|seq|set|map)\\b)([A-Za-z_]\\w*)(?=\\s*[;,)={])",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.p"
+            }
+          }
+        }
+      ]
+    },
+    "words": {
+      "patterns": [
+        {
+          "name": "keyword.control.p",
+          "match": "\\b(?:if|else|while|foreach|break|continue|return|goto|raise|send|announce|receive|case|assert|assume|print|do|with|on|entry|exit|defer|ignore)\\b"
+        },
+        {
+          "name": "storage.type.proof.p",
+          "match": "\\b(?:invariant|axiom|Lemma|Theorem|Proof)\\b"
+        },
+        {
+          "name": "keyword.other.proof.p",
+          "match": "\\b(?:prove|using|except|requires|ensures|forall|exists|inflight|sent|targets)\\b"
+        },
+        {
+          "name": "keyword.other.proof.p",
+          "match": "\\bstarted\\b(?=\\s+[A-Za-z_])"
+        },
+        {
+          "name": "storage.modifier.p",
+          "match": "\\b(?:start|hot|cold|observes|receives|sends)\\b"
+        },
+        {
+          "name": "storage.type.p",
+          "match": "\\b(?:machine|spec|scenario|interface|module|type|enum|event|state|fun|pure|var|param|test|implementation)\\b"
+        },
+        {
+          "name": "keyword.operator.new.p",
+          "match": "\\bnew\\b"
+        },
+        {
+          "name": "keyword.operator.word.p",
+          "match": "\\b(?:in|is|as|to)\\b"
+        },
+        {
+          "name": "keyword.other.module.p",
+          "match": "\\b(?:main|union|compose|hidee|hidei|rename|pairwise|wise)\\b"
+        },
+        {
+          "name": "constant.language.p",
+          "match": "\\b(?:true|false|null|halt)\\b|\\$\\$?"
+        },
+        {
+          "name": "variable.language.p",
+          "match": "\\b(?:this|visited)\\b"
+        },
+        {
+          "name": "support.function.p",
+          "match": "\\b(?:sizeof|keys|values|choose|format|default|old)\\b(?=\\s*\\()"
+        },
+        {
+          "name": "keyword.other.p",
+          "match": "\\bdefault\\b"
+        }
+      ]
+    },
+    "calls": {
+      "name": "entity.name.function.p",
+      "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+    },
+    "operators": {
+      "name": "keyword.operator.p",
+      "match": "<==>|==>|::|==|!=|<=|>=|&&|\\|\\||\\+=|-=|->|[-+*/%<>=!]"
+    }
+  }
+}

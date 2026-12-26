@@ -1,0 +1,7 @@
+# A new version of a package, ours or one it needs, is only taken 14 days after it came out.
+minimumReleaseAge: 20160
+minimumReleaseAgeStrict: true
+# No package runs code while it is installed; the build works without.
+allowBuilds:
+  "@vscode/vsce-sign": false
+  esbuild: false

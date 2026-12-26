@@ -1,12 +1,24 @@
 # pogo-lsp
 
-Editor support for [P](https://p-org.github.io/P/), with [pogo](https://github.com/pogo-p/pogo). Nothing to install yet.
+Editor support for [P](https://p-org.github.io/P/), with [pogo](https://github.com/pogo-p/pogo).
 
 - **The language server** is a command of pogo itself, `pogo lsp`. It uses the parser that `pogo check` and `pogo verify` use, so the
   editor and the command line always agree.
-- **The editor extensions** are here. They start `pogo lsp`, colour `.p` files and run tests. VS Code comes first.
+- **The editor extensions** are here. They start `pogo lsp`, colour `.p` files and run tests.
 
-Planned: errors and warnings while you type, go to definition, hover, completion, an outline, colours for proofs too, and a run
-button beside each `test`.
+| Editor | |
+|---|---|
+| VS Code | [vscode/](vscode/README.md). Not published yet: build it as below |
+| Neovim and others | no extension needed: [set up `pogo lsp`](https://github.com/pogo-p/pogo/blob/main/docs/learn-p.md#other-editors) |
 
-Until then, see [In your editor](https://github.com/pogo-p/pogo/blob/main/docs/learn-p.md#in-your-editor) in pogo's docs.
+## Working on the VS Code extension
+
+```sh
+cd vscode
+pnpm install
+pnpm test            # types, and the colours against test/*.p
+pnpm run build && pnpm run test:editor   # in a real VS Code without a window; needs `code`, and pogo on the PATH and checked out beside this repo
+pnpm run package      # pogo-0.1.0.vsix; install it with: code --install-extension pogo-0.1.0.vsix
+```
+
+When pogo's language gains a word, add it to `vscode/syntaxes/p.tmLanguage.json` and to `vscode/test/`.

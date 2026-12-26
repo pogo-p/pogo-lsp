@@ -1,0 +1,9 @@
+**
+!dist/extension.js
+!dist/licenses.txt
+!syntaxes/p.tmLanguage.json
+!language-configuration.json
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE

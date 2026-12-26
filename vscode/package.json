@@ -1,0 +1,81 @@
+{
+  "name": "pogo",
+  "displayName": "P (pogo)",
+  "description": "The P language: errors while you type, proofs too, go to definition, completion, and a button to check each test. Uses pogo.",
+  "version": "0.1.0",
+  "publisher": "pogo-p",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/pogo-p/pogo-lsp.git", "directory": "vscode" },
+  "engines": { "vscode": "^1.91.0" },
+  "categories": ["Programming Languages", "Linters"],
+  "keywords": ["p", "p language", "formal verification", "model checking"],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The workspace can't choose which pogo runs.",
+      "restrictedConfigurations": ["pogo.path"]
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "languages": [
+      { "id": "p", "aliases": ["P"], "extensions": [".p"], "configuration": "./language-configuration.json" }
+    ],
+    "grammars": [{ "language": "p", "scopeName": "source.p", "path": "./syntaxes/p.tmLanguage.json" }],
+    "commands": [{ "command": "pogo.restart", "title": "Restart Language Server", "category": "pogo" }],
+    "menus": { "commandPalette": [{ "command": "pogo.restart", "when": "editorLangId == p" }] },
+    "configuration": {
+      "title": "pogo",
+      "properties": {
+        "pogo.path": {
+          "type": "string",
+          "default": "pogo",
+          "scope": "machine-overridable",
+          "description": "The pogo command: a name on the PATH, or where it is."
+        },
+        "pogo.trace.server": {
+          "type": "string",
+          "enum": ["off", "messages", "verbose"],
+          "default": "off",
+          "scope": "window",
+          "description": "Log what the editor and the language server say to each other."
+        }
+      }
+    },
+    "problemMatchers": [
+      {
+        "name": "pogo",
+        "label": "pogo",
+        "owner": "pogo-run",
+        "source": "pogo",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:pogo: |BUG +\\S+ )?(.+?\\.p):(\\d+):(\\d+): (?:(warning): )?(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.js",
+    "check": "tsc --noEmit",
+    "test": "pnpm run check && vscode-tmgrammar-test test/*.p",
+    "test:editor": "test/editor.sh",
+    "package": "pnpm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.0.0",
+    "vscode-languageclient": "^12.0.0",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}
