@@ -32,4 +32,4 @@ A program is often several files. The extension checks together:
 
 If something hangs, run the command *pogo: Restart Language Server*.
 
-P's own extension, Peasy, also handles `.p` files: turn one of the two off.
+If another extension handles `.p` files too, turn one of the two off.

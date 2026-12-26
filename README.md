@@ -9,7 +9,7 @@ Editor support for [P](https://p-org.github.io/P/), with [pogo](https://github.c
 | Editor | |
 |---|---|
 | VS Code | [vscode/](vscode/README.md). Not published yet: build it as below |
-| Neovim and others | no extension needed: [set up `pogo lsp`](https://github.com/pogo-p/pogo/blob/main/docs/learn-p.md#other-editors) |
+| Neovim and others | no extension needed: [set up `pogo lsp`](https://github.com/pogo-p/pogo/blob/main/docs/learn-p.md#in-your-editor) |
 
 ## Working on the VS Code extension
 
