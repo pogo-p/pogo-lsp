@@ -16,6 +16,9 @@
       "include": "#numbers"
     },
     {
+      "include": "#uses"
+    },
+    {
       "include": "#declarations"
     },
     {
@@ -32,6 +35,132 @@
     }
   ],
   "repository": {
+    "uses": {
+      "patterns": [
+        {
+          "begin": "\\b(on|defer|ignore|case|observes|receives|sends)\\b",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "include": "#words"
+                }
+              ]
+            }
+          },
+          "end": "(?=\\b(?:do|goto|with)\\b|[;:{}()])",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#words"
+            },
+            {
+              "name": "entity.name.type.event.p",
+              "match": "\\b[A-Za-z_]\\w*"
+            }
+          ]
+        },
+        {
+          "match": "\\b(raise|announce)(?:\\s+|\\s*\\(\\s*)(?!(?:halt|null|this)\\b)([A-Za-z_]\\w*)(?=\\s*[,;)])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.p"
+            },
+            "2": {
+              "name": "entity.name.type.event.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(send)\\s+((?:[^,;()\\[\\]]|\\((?:[^()]|\\([^()]*\\))*\\)|\\[[^\\[\\]]*\\])+),\\s*(?!(?:halt|null|this)\\b)([A-Za-z_]\\w*)(?=\\s*[,;])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.p"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
+            },
+            "3": {
+              "name": "entity.name.type.event.p"
+            }
+          }
+        },
+        {
+          "match": "\\b(is|as|to)\\s+(?!(?:int|bool|float|string|any|data|seq|set|map|machine|event|halt|null)\\b)([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.word.p"
+            },
+            "2": {
+              "name": "entity.name.type.p"
+            }
+          }
+        },
+        {
+          "begin": "\\[\\s*(main)\\s*(=)\\s*([A-Za-z_]\\w*)\\s*\\]",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.module.p"
+            },
+            "2": {
+              "name": "keyword.operator.p"
+            },
+            "3": {
+              "name": "entity.name.type.p"
+            }
+          },
+          "end": "(?=;)",
+          "patterns": [
+            {
+              "include": "#modules"
+            }
+          ]
+        },
+        {
+          "begin": "\\b(module)\\s+([A-Za-z_]\\w*)\\s*(=)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.p"
+            },
+            "2": {
+              "name": "entity.name.type.p"
+            },
+            "3": {
+              "name": "keyword.operator.p"
+            }
+          },
+          "end": "(?=;)",
+          "patterns": [
+            {
+              "include": "#modules"
+            }
+          ]
+        }
+      ]
+    },
+    "modules": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#words"
+        },
+        {
+          "name": "entity.name.type.p",
+          "match": "\\b[A-Za-z_]\\w*"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
     "comments": {
       "patterns": [
         {
@@ -185,6 +314,45 @@
     },
     "types": {
       "patterns": [
+        {
+          "begin": "\\b(seq|set|map)\\s*(?=\\[)",
+          "beginCaptures": {
+            "1": {
+              "name": "support.type.p"
+            }
+          },
+          "end": "\\]",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "match": "\\b[A-Za-z_]\\w*(?=\\s*:)"
+            },
+            {
+              "name": "support.type.p",
+              "match": "\\b(?:machine|event)\\b"
+            },
+            {
+              "name": "entity.name.type.p",
+              "match": "\\b[A-Za-z_]\\w*"
+            }
+          ]
+        },
+        {
+          "match": "\\b(default)\\s*\\(\\s*(?!(?:int|bool|float|string|any|data|seq|set|map|machine|event)\\b)([A-Za-z_]\\w*)(?=\\s*\\))",
+          "captures": {
+            "1": {
+              "name": "support.function.p"
+            },
+            "2": {
+              "name": "entity.name.type.p"
+            }
+          }
+        },
         {
           "name": "support.type.p",
           "match": "\\b(?:int|bool|float|string|any|data|seq|set|map)\\b"

@@ -69,13 +69,55 @@ machine M receives eReq; {
     }
   }
 }
+machine Uses receives eReq, eDone; {
+//                    ^^^^ entity.name.type.event.p
+//                          ^^^^^ entity.name.type.event.p
+  start state S {
+    on eReq, eDone goto S with { raise eReq, (a = 1); }
+//     ^^^^ entity.name.type.event.p
+//           ^^^^^ entity.name.type.event.p
+//                 ^^^^ keyword.control.p
+//                      ^ entity.name.type.state.p
+//                                     ^^^^ entity.name.type.event.p
+    on null do { raise halt; announce eDone; }
+//     ^^^^ constant.language.p
+//                     ^^^^ constant.language.p
+//                                    ^^^^^ entity.name.type.event.p
+    on halt do { raise(eReq); }
+//     ^^^^ constant.language.p
+//                     ^^^^ entity.name.type.event.p
+    entry (all: seq[Client]) {
+//         ^^^ - entity.name.type.p
+//              ^^^ support.type.p
+//                  ^^^^^^ entity.name.type.p
+      send all[next(0, 1)], eReq, 1;
+//         ^^^ - entity.name.type.event.p
+//             ^^^^ entity.name.function.p
+//                          ^^^^ entity.name.type.event.p
+      send (all as Group).first, eDone;
+//          ^^^ - entity.name.type.event.p
+//                 ^^^^^ entity.name.type.p
+//                               ^^^^^ entity.name.type.event.p
+    }
+  }
+}
 param n: int;
 //<----- storage.type.p
 module Sys = union { M }, { N -> I };
 //<------ storage.type.p
 //     ^^^ entity.name.type.p
 //           ^^^^^ keyword.other.module.p
+//                   ^ entity.name.type.p
+//                          ^ entity.name.type.p
+//                               ^ entity.name.type.p
 test param (n in [1, 2]) many [main=M]: assert Once in (union Sys, { M });
 //<---- storage.type.p
 //                             ^^^^ keyword.other.module.p
+//                                  ^ entity.name.type.p
 //                                      ^^^^^^ keyword.control.p
+//                                             ^^^^ entity.name.type.p
+//                                                            ^^^ entity.name.type.p
+//                                                                   ^ entity.name.type.p
+event eLast;
+//<----- storage.type.p
+//    ^^^^^ entity.name.type.event.p

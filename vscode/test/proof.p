@@ -8,6 +8,7 @@ init-condition server() != default(Server);
 //             ^^^^^^ entity.name.function.p
 //                      ^^ keyword.operator.p
 //                         ^^^^^^^ support.function.p
+//                                 ^^^^^^ entity.name.type.p
 axiom forall (a: int) :: a == a;
 //<----- storage.type.proof.p
 //    ^^^^^^ keyword.other.proof.p
@@ -22,6 +23,7 @@ invariant one: forall (e: eGo, c: Client) :: inflight e && sent e && e targets c
 //                                                                     ^^^^^^^ keyword.other.proof.p
 //                                                                               ^^^ keyword.operator.p
 //                                                                                     ^^ keyword.operator.word.p
+//                                                                                        ^^^^^^ entity.name.type.p
 invariant two: exists (c: Client) :: started c;
 //                                   ^^^^^^^ keyword.other.proof.p
 Lemma both { invariant three: true; }
