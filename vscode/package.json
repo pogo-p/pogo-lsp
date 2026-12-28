@@ -1,10 +1,12 @@
 {
-  "name": "pogo",
+  "name": "pogo-lsp",
   "displayName": "P (pogo)",
   "description": "The P language: errors while you type, proofs too, go to definition, completion, and a button to check each test. Uses pogo.",
   "version": "0.1.0",
   "publisher": "pogo-p",
   "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": { "color": "#0b0d10", "theme": "dark" },
   "repository": { "type": "git", "url": "https://github.com/pogo-p/pogo-lsp.git", "directory": "vscode" },
   "engines": { "vscode": "^1.91.0" },
   "categories": ["Programming Languages", "Linters"],

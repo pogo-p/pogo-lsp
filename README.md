@@ -18,7 +18,7 @@ cd vscode
 pnpm install
 pnpm test            # types, and the colours against test/*.p
 pnpm run build && pnpm run test:editor   # in a real VS Code without a window; needs `code`, and pogo on the PATH and checked out beside this repo
-pnpm run package      # pogo-0.1.0.vsix; install it with: code --install-extension pogo-0.1.0.vsix
+pnpm run package      # pogo-lsp-0.1.0.vsix; install it with: code --install-extension pogo-lsp-0.1.0.vsix
 ```
 
 When pogo's language gains a word, add it to `vscode/syntaxes/p.tmLanguage.json` and to `vscode/test/`.
