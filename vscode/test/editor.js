@@ -73,18 +73,46 @@ async function session() {
     return found.length > 0 && found;
   });
   assert.deepEqual(lenses.map((l) => l.command.title), ["▷ Check", "Check every order"]);
-  const exit = new Promise((r) => vscode.tasks.onDidEndTaskProcess((e) => r(e.exitCode)));
-  await vscode.commands.executeCommand(lenses[1].command.command, ...lenses[1].command.arguments);
-  assert.equal(await exit, 0);
+  const press = async (lens) => {
+    const exit = new Promise((r) => {
+      const wait = vscode.tasks.onDidEndTaskProcess((e) => (wait.dispose(), r(e.exitCode)));
+    });
+    await vscode.commands.executeCommand(lens.command.command, ...lens.command.arguments);
+    return exit;
+  };
+  // what the terminal shows once VS Code has added its own last line
+  const printed = () =>
+    until("the end of the run", async () => {
+      await vscode.commands.executeCommand("workbench.action.terminal.selectAll");
+      await vscode.commands.executeCommand("workbench.action.terminal.copySelection");
+      const text = await vscode.env.clipboard.readText();
+      return text.includes("press any key") && text;
+    });
+  assert.equal(await press(lenses[1]), 0);
+  assert.match(await printed(), /^> pogo check --exhaustive[^]*ok /m);
 
-  // a bug that the run finds is marked in the code
+  // a bug that the run finds is marked in the code, and VS Code doesn't call the run a failed launch
   editor = await open("lock.p");
-  await edit(editor, "defer eAcquire;", "on eAcquire do (r: (client: Client)) { send r.client, eGranted; }");
-  const failed = new Promise((r) => vscode.tasks.onDidEndTaskProcess((e) => r(e.exitCode)));
-  await vscode.commands.executeCommand(lenses[1].command.command, ...lenses[1].command.arguments);
-  assert.equal(await failed, 1);
+  const twice = "on eAcquire do (r: (client: Client)) { send r.client, eGranted; }";
+  await edit(editor, "defer eAcquire;", twice);
+  await press(lenses[1]);
   const bugs = () => vscode.languages.getDiagnostics().flatMap(([, ds]) => ds.map((d) => d.message));
   await until("the bug", () => bugs().some((m) => m.includes("two clients hold the lock")));
+  let text = await printed();
+  assert.match(text, /BUG /);
+  assert.doesNotMatch(text, /failed to launch|exit code/);
+  assert.equal(vscode.window.terminals.length, 1, "a run takes the terminal of the last one");
+
+  // nor when the bug has no place in the code; the run then counts as failed
+  await edit(editor, twice, "defer eAcquire;");
+  editor = await open("test.p");
+  const live = "spec Freed observes eGranted { start cold state A { on eGranted goto B; } hot state B { ignore eGranted; } }";
+  await edit(editor, "test threeClients", `${live}\ntest threeClients`);
+  await edit(editor, "assert OneAtATime in", "assert OneAtATime, Freed in");
+  assert.equal(await press(lenses[1]), 1);
+  text = await printed();
+  assert.match(text, /liveness/);
+  assert.doesNotMatch(text, /failed to launch/);
 }
 
 // `code` doesn't pass on how the tests ended, so editor.sh reads it from a file.

@@ -1,3 +1,4 @@
+import { ChildProcess, spawn } from "node:child_process";
 import * as vscode from "vscode";
 import { LanguageClient, LanguageClientOptions, ServerOptions } from "vscode-languageclient/node";
 
@@ -63,13 +64,52 @@ interface Run {
 async function run(what: Run): Promise<void> {
   await vscode.workspace.saveAll(false); // pogo reads the files, not the editor
   const task = new vscode.Task(
-    { type: "process", id: `pogo ${what.args.join(" ")}` },
+    { type: "pogo", id: `pogo ${what.args.join(" ")}` },
     vscode.TaskScope.Workspace,
     what.title,
     "pogo",
-    new vscode.ProcessExecution(command(), what.args, { cwd: what.cwd }),
+    new vscode.CustomExecution(async () => new Output(what)),
     "$pogo",
   );
-  task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Dedicated, clear: true };
+  task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Dedicated, clear: true, echo: false };
   await vscode.tasks.executeTask(task);
+}
+
+/** Runs pogo and shows what it prints. In a terminal of its own, VS Code says "failed to launch" when pogo finds a bug at once. */
+class Output implements vscode.Pseudoterminal {
+  private readonly write = new vscode.EventEmitter<string>();
+  private readonly ended = new vscode.EventEmitter<number>();
+  readonly onDidWrite = this.write.event;
+  readonly onDidClose = this.ended.event;
+  private pogo?: ChildProcess;
+
+  constructor(private readonly what: Run) {}
+
+  open(): void {
+    const started = Date.now();
+    let printed = "";
+    const show = (text: string) => {
+      printed += text;
+      this.write.fire(text.replace(/\r?\n/g, "\r\n"));
+    };
+    this.write.fire(`> ${[command(), ...this.what.args].join(" ")}\r\n\r\n`);
+    const pogo = (this.pogo = spawn(command(), this.what.args, { cwd: this.what.cwd, stdio: ["ignore", "pipe", "pipe"] }));
+    pogo.stdout.setEncoding("utf8").on("data", show);
+    pogo.stderr.setEncoding("utf8").on("data", show);
+    pogo.on("error", (err) => show(`${command()} doesn't start: ${err.message}\n`));
+    pogo.on("close", (code) => {
+      // An error marked in the code already shows that the run found something; VS Code adds a line for any code but 0.
+      if ((code === 1 || code === 3) && /\.p:\d+:\d+: /.test(printed)) code = 0;
+      // Within its first half second, VS Code takes any other code for a failed launch.
+      setTimeout(() => this.ended.fire(code ?? 130), code === 0 ? 0 : started + 1000 - Date.now());
+    });
+  }
+
+  close(): void {
+    this.pogo?.kill();
+  }
+
+  handleInput(key: string): void {
+    if (key === "\x03") this.pogo?.kill("SIGINT");
+  }
 }
